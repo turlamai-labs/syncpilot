@@ -1,15 +1,22 @@
 #lang racket/base
 (require racket/string
+         "../racket/syncpilot/instance-lock.rkt"
          "../racket/syncpilot/manager.rkt"
          "../racket/syncpilot/proxy.rkt"
          "../racket/syncpilot/settings.rkt")
 (provide current-data-dir require-runtime runtime domain:daemon-status-json
          domain:get-settings-json domain:save-settings-json save-settings-fields!
-         runtime-initialize! runtime-start! runtime-stop! runtime-restart! runtime-autostop!)
+         runtime-initialize! runtime-start! runtime-stop! runtime-restart!
+         runtime-autostop! runtime-shutdown!)
 (define current-data-dir (make-parameter #f))
 
 (define runtime
   (box #f)) ; (cons manager proxy-handle) once init ran
+
+;; The desktop app holds the data directory's instance lock for its whole
+;; life (held-lock-dir = the data dir, #f when not held); the CLI's write commands see it and refuse instead of racing the
+;; app (see racket/syncpilot/instance-lock.rkt).
+(define held-lock-dir (box #f))
 
 (define (require-runtime who)
   (or (unbox runtime)
@@ -30,6 +37,10 @@
 (define (runtime-initialize! notify)
   (unless (unbox runtime)
     (define dir (or (current-data-dir) (default-data-dir)))
+    ;; Take the instance lock first: a second desktop instance must stop
+    ;; here rather than fight the running one over rslsync.conf.
+    (acquire-lock! dir)
+    (set-box! held-lock-dir dir)
     (define settings (load-settings dir))
     (define mgr (make-manager dir settings))
     ;; The notify callback runs on manager threads; it inherits the request
@@ -134,3 +145,11 @@
   (when (unbox runtime)
     (define mgr (car (require-runtime 'daemon-autostop)))
     (unless (app-settings-keep-daemon-on-exit (manager-settings mgr)) (stop! mgr))))
+
+;; Orderly exit path: release the instance lock so the CLI can write again.
+;; A crash leaves the lock behind; the holder pid check makes it stale.
+(define (runtime-shutdown!)
+  (define dir (unbox held-lock-dir))
+  (when dir
+    (with-handlers ([exn:fail? void]) (release-lock! dir))
+    (set-box! held-lock-dir #f)))

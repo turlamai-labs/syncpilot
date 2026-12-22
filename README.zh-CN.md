@@ -86,6 +86,21 @@ raco test racket/       # 领域核心测试
 
 Racket 后端生成 `rslsync.conf`（Web UI 仅环回、随机凭据、不写 API key——rslsync 3.x 会拒绝本地生成的 key），以前台方式启动官方二进制。窗口通过第二个环回监听加载官方 Web UI——该代理自动注入 basic-auth 凭据，界面与官方逐像素一致，守护进程也永不响应未认证请求。所有 Resilio Sync 流量（P2P、tracker、relay）由官方二进制自行处理；文件传输及外部发现、中继流量由该守护进程负责。
 
+## 命令行（给脚本和 agent 用）
+
+桌面应用之外还有一个一次性调用的 CLI，与桌面应用共用同一份设置文件和数据目录，看到的是同一个守护进程和同一批目录：
+
+```bash
+racket cli/main.rkt status          # 守护进程状态、端口、版本、二进制、谁持有锁
+racket cli/main.rkt start           # 后台启动 rslsync（已有一致的实例则直接接管）
+racket cli/main.rkt stop            # 通过守护进程 API 优雅停止
+racket cli/main.rkt folders         # 同步目录列表；所有 *secret* 键一律去掉
+racket cli/main.rkt check-config    # 校验设置和二进制，不改动任何东西
+racket cli/main.rkt operations      # 输出操作表本身
+```
+
+每条命令只输出一个 JSON 对象；退出码 0 成功 · 1 失败 · 2 用法错误 · 3 设置/配置无效。只读命令不写任何东西。桌面应用运行期间，`start`/`stop` 会说明原因并拒绝，不会和应用抢写——这时请用应用的托盘菜单。用例、输入与输出结构的完整表格见 [docs/AGENT-OPERATIONS.md](docs/AGENT-OPERATIONS.md)。
+
 ## 状态
 
 CI 在 ubuntu-24.04 上构建宿主并对真实链路做集成冒烟：`initialize` 拉起 checksum 锁定的 rslsync 守护进程、其 Web UI 监听 `127.0.0.1:38889`、认证注入代理对 `/gui/` 正常应答。守护进程侧客户端对接 Web UI 的 **action API**，已在 rslsync 3.1.2 上实测验证——协议事实见 [docs/api-verified.md](docs/api-verified.md)。

@@ -1,0 +1,1 @@
+{"command":"start","error":{"code":"desktop-instance-running","message":"the SyncPilot desktop app (pid <pid>) is using this data directory; start/stop the daemon from its tray menu, or quit the app and retry","pid":"<pid>"},"ok":false}

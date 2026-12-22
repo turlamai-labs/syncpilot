@@ -88,6 +88,21 @@ Details and manual CMake steps: [linux/README.md](linux/README.md).
 
 The Racket backend generates an `rslsync.conf` (loopback-only Web UI, random credentials, no API key — rslsync 3.x rejects locally generated ones) and launches the official binary in the foreground. The window loads the official Web UI through a second loopback listener that injects the basic-auth credentials, so the interface is pixel-for-pixel the official one and the daemon never serves an unauthenticated request. All Resilio Sync traffic (P2P, trackers, relays) is handled by the official binary itself; file transfer and external discovery/relay traffic are owned by that daemon.
 
+## Command line (for scripts and agents)
+
+Next to the desktop app there is a one-shot CLI that uses the same settings file and data directory, so it sees the same daemon and folders:
+
+```bash
+racket cli/main.rkt status          # daemon phase, port, version, binary, who holds the lock
+racket cli/main.rkt start           # start rslsync detached (adopts a compatible running daemon)
+racket cli/main.rkt stop            # graceful shutdown through the daemon API
+racket cli/main.rkt folders         # sync folders; every *secret* key is removed
+racket cli/main.rkt check-config    # validate settings and binary without changing anything
+racket cli/main.rkt operations      # the operation table itself
+```
+
+Every command prints one JSON object; exit codes are 0 success · 1 failure · 2 usage error · 3 settings/config invalid. Read commands never write anything. While the desktop app is running, `start`/`stop` refuse with the reason instead of racing it — use the app's tray menu then. The table of use cases, inputs and output shapes is [docs/AGENT-OPERATIONS.md](docs/AGENT-OPERATIONS.md).
+
 ## Status
 
 CI builds the host on ubuntu-24.04 and integration-smokes the real chain: `initialize` spawns the pinned rslsync daemon, its Web UI listens on `127.0.0.1:38889`, and the auth-injecting proxy answers for `/gui/`. The daemon-facing client targets the Web UI action API verified live against rslsync 3.1.2 — protocol facts in [docs/api-verified.md](docs/api-verified.md).

@@ -237,6 +237,9 @@
   (define mgr (car (require-runtime 'daemon-autostop)))
   (unless (app-settings-keep-daemon-on-exit (manager-settings mgr))
     (stop! mgr))
+  ;; The host calls this on its exit path: hand the data directory back to
+  ;; the CLI by releasing the instance lock.
+  (runtime-shutdown!)
   (status->record (manager-status mgr)))
 
 (define-rpc (probe-port : PortProbe)

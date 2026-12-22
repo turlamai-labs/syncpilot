@@ -1,0 +1,1 @@
+{"binary":"<binary>","command":"check-config","dataDir":"<dataDir>","issues":[],"lockPid":null,"ok":true,"settings":{"autostart":true,"deviceName":"test-device","hasPassword":true,"keepDaemonOnExit":true,"language":"system","restartOnCrash":true,"rslsyncPath":"<binary>","settingsVersion":2,"webuiLogin":"syncpilot","webuiPort":38889}}
