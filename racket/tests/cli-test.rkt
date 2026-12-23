@@ -124,10 +124,14 @@
   ;; The shebang must name the interpreter by an absolute path: a kernel
   ;; shebang line is not resolved through PATH, and the daemon is started
   ;; from the data directory, not from the test's working directory.
+  ;; current-racket-path is a path on some platforms and a string on
+  ;; others; normalize before path->string.
   (define racket-path
-    (cond [(and (current-racket-path) (complete-path? (current-racket-path))) (current-racket-path)]
-          [(find-executable-path "racket")]
-          [else (current-racket-path)]))
+    (let ([rp (cond [(and (current-racket-path) (complete-path? (current-racket-path)))
+                     (current-racket-path)]
+                    [(find-executable-path "racket")]
+                    [else (current-racket-path)])])
+      (if (string? rp) (string->path rp) rp)))
   (display-to-file (string-append "#!" (path->string racket-path) "\n" fixed) path #:exists 'replace)
   (file-or-directory-permissions path #o755)
   path)
