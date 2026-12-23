@@ -14,7 +14,7 @@
          racket/string
          "../syncpilot/httputil.rkt"
          (only-in "support.rkt" start-raw-server! read-http-request respond!
-                  parse-query query-lookup header-lookup req*-headers))
+                  parse-query query-lookup header-lookup req*-headers req*-target))
 
 (module+ main
 (define conf-path

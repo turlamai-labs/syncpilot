@@ -108,6 +108,22 @@
 (define (error-code v)
   (hash-ref (hash-ref v 'error) 'code))
 
+;; --------------------------------------------------------------- helpers
+
+;; The fake daemon with an absolute shebang and an absolute require of
+;; support.rkt, since it is generated into a temporary directory.
+(define (write-fake-rslsync! path)
+  (define text (file->string fake-daemon-source))
+  (define fixed
+    (string-replace (string-replace text
+                                    "\"../syncpilot/httputil.rkt\""
+                                    (format "\"~a\"" (path->string httputil-source)))
+                    "\"support.rkt\""
+                    (format "\"~a\"" (path->string support-source))))
+  (display-to-file (string-append "#!" (current-racket-path) "\n" fixed) path #:exists 'replace)
+  (file-or-directory-permissions path #o755)
+  path)
+
 ;; ------------------------------------------------------ lock unit contract
 
 (test-case "instance lock: one holder, named on refusal, released by owner"
@@ -238,18 +254,3 @@
     (define-values (code5 v5 _ts3) (run-cli dir "status"))
     (check-equal? (list code5 (hash-ref v5 'phase)) (list 0 "stopped"))))
 
-;; --------------------------------------------------------------- helpers
-
-;; The fake daemon with an absolute shebang and an absolute require of
-;; support.rkt, since it is generated into a temporary directory.
-(define (write-fake-rslsync! path)
-  (define text (file->string fake-daemon-source))
-  (define fixed
-    (string-replace (string-replace text
-                                    "\"../syncpilot/httputil.rkt\""
-                                    (format "\"~a\"" (path->string httputil-source)))
-                    "\"support.rkt\""
-                    (format "\"~a\"" (path->string support-source))))
-  (display-to-file (string-append "#!" (current-racket-path) "\n" fixed) path #:exists 'replace)
-  (file-or-directory-permissions path #o755)
-  path)
