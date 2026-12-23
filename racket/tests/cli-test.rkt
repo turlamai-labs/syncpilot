@@ -15,6 +15,7 @@
          racket/path
          racket/runtime-path
          racket/string
+         racket/system
          racket/tcp
          "support.rkt"
          "../syncpilot/instance-lock.rkt"
@@ -120,9 +121,33 @@
                                     (format "\"~a\"" (path->string httputil-source)))
                     "\"support.rkt\""
                     (format "\"~a\"" (path->string support-source))))
-  (display-to-file (string-append "#!" (current-racket-path) "\n" fixed) path #:exists 'replace)
+  ;; The shebang must name the interpreter by an absolute path: a kernel
+  ;; shebang line is not resolved through PATH, and the daemon is started
+  ;; from the data directory, not from the test's working directory.
+  (define racket-path
+    (cond [(and (current-racket-path) (complete-path? (current-racket-path))) (current-racket-path)]
+          [(find-executable-path "racket")]
+          [else (current-racket-path)]))
+  (display-to-file (string-append "#!" (path->string racket-path) "\n" fixed) path #:exists 'replace)
   (file-or-directory-permissions path #o755)
   path)
+
+;; The generated fake has to start on its own before the detached-start
+;; test can mean anything: `--help` loads every module of the script and
+;; exits 0 without touching a conf. On a failure the fake's stderr is the
+;; evidence (a shebang that does not resolve, a missing module, ...).
+(define (check-fake-rslsync-boots! path)
+  (define err-path (build-path (path-only path) "fake-rslsync-stderr.txt"))
+  (define err (open-output-file err-path #:exists 'truncate))
+  (define-values (p _out _in _err) (subprocess #f #f err path "--help"))
+  (subprocess-wait p)
+  (close-output-port err)
+  (define code (subprocess-status p))
+  (define text (with-handlers ([exn:fail? (lambda (_) "")]) (file->string err-path)))
+  (delete-file err-path)
+  (with-check-info* (list (make-check-info 'stderr text))
+                    (lambda ()
+                      (check-equal? code 0 "the generated fake daemon must start under its shebang"))))
 
 ;; ------------------------------------------------------ lock unit contract
 
@@ -239,6 +264,7 @@
     (define port (free-port))
     (define fake (build-path dir "fake-rslsync"))
     (write-fake-rslsync! fake)
+    (check-fake-rslsync-boots! fake)
     (write-settings! dir port #:binary (path->string fake))
     (define-values (code v _tu) (parameterize ([current-well-known-binary-paths '()]
                                              [current-path-env ""])
