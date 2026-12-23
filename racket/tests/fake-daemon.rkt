@@ -12,13 +12,21 @@
 (require json
          racket/cmdline
          racket/string
+         racket/tcp
          "../syncpilot/httputil.rkt"
          (only-in "support.rkt" start-raw-server! read-http-request respond!
                   parse-query query-lookup header-lookup req*-headers req*-target))
 
 (module+ main
-(define conf-path
-  (command-line #:args (conf) conf))
+;; Launched exactly like the real daemon: `--nodaemon --config <conf>`.
+(define conf-box (box #f))
+(void
+ (command-line
+  #:once-each [("--config") conf "path to the daemon configuration file"
+               (set-box! conf-box conf)]
+  #:once-any [("--nodaemon") "stay in the foreground" (void)]
+  #:args () (void)))
+(define conf-path (unbox conf-box))
 
 (define conf (read-json (open-input-file (string->path conf-path))))
 (define webui (hash-ref conf 'webui))
@@ -86,6 +94,15 @@
   (for/or ([x (in-string s)] [i (in-naturals)])
     (and (char=? x c) i)))
 
-(start-raw-server! handler)
-;; Serve forever (the raw server runs in threads).
-(sync never-evt))
+;; Listen on the port the conf names (start-raw-server! picks a free
+;; port, which the CLI would never find).
+(define host (substring listen 0 colon))
+(define listener (tcp-listen port 16 #f host))
+(let loop ()
+  (define-values (cin cout) (tcp-accept listener))
+  (thread (lambda ()
+            (with-handlers ([exn:fail? void])
+              (handler cin cout)
+              (close-input-port cin)
+              (close-output-port cout))))
+  (loop)))
