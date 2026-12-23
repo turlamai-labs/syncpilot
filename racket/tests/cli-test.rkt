@@ -111,16 +111,23 @@
 
 ;; --------------------------------------------------------------- helpers
 
-;; The fake daemon with an absolute shebang and an absolute require of
-;; support.rkt, since it is generated into a temporary directory.
+;; The fake daemon with an absolute shebang and absolute requires of
+;; support.rkt and httputil.rkt, since it is generated into a temporary
+;; directory and started from there. A require string must be relative
+;; (Racket rejects absolute or ".."-bearing strings as module paths), so
+;; the absolute paths go through (file ...) with forward slashes so the
+;; text parses the same way on every platform.
+(define (module-file-require p)
+  (format "(file \"~a\")" (string-replace (path->string (simplify-path (path->complete-path p))) "\\" "/")))
+
 (define (write-fake-rslsync! path)
   (define text (file->string fake-daemon-source))
   (define fixed
     (string-replace (string-replace text
                                     "\"../syncpilot/httputil.rkt\""
-                                    (format "\"~a\"" (path->string httputil-source)))
+                                    (module-file-require httputil-source))
                     "\"support.rkt\""
-                    (format "\"~a\"" (path->string support-source))))
+                    (module-file-require support-source)))
   ;; The shebang must name the interpreter by an absolute path: a kernel
   ;; shebang line is not resolved through PATH, and the daemon is started
   ;; from the data directory, not from the test's working directory.
