@@ -25,6 +25,12 @@
 (define-runtime-path fake-daemon-source "fake-daemon.rkt")
 (define-runtime-path golden-dir "golden")
 (define unix? (eq? (system-type 'os) 'unix))
+
+(define (free-port)
+  (define l (tcp-listen 0 1 #f "127.0.0.1"))
+  (define-values (_h p _rh _rp) (tcp-addresses l #t))
+  (tcp-close l)
+  p)
 (define-runtime-path support-source "support.rkt")
 (define-runtime-path httputil-source "../syncpilot/httputil.rkt")
 
@@ -233,12 +239,6 @@
     (check-equal? (list code5 (hash-ref v5 'phase)) (list 0 "stopped"))))
 
 ;; --------------------------------------------------------------- helpers
-
-(define (free-port)
-  (define l (tcp-listen 0 1 #f "127.0.0.1"))
-  (define-values (_h p _rh _rp) (tcp-addresses l #t))
-  (tcp-close l)
-  p)
 
 ;; The fake daemon with an absolute shebang and an absolute require of
 ;; support.rkt, since it is generated into a temporary directory.

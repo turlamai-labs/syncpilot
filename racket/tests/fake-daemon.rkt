@@ -52,7 +52,7 @@
     [(not (equal? (header-lookup (req*-headers request) "authorization") expected-auth))
      (respond! cout 401 "")]
     [else
-     (define target (request-target request))
+     (define target (req*-target request))
      (define q (index-of-char target #\?))
      (define path (if q (substring target 0 q) target))
      (cond
