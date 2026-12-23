@@ -2,7 +2,7 @@
 ;; Initial daemon-management carrier. No credentials cross this API.
 (require glaze/app glaze/api glaze/api-macros glaze/types glaze/events
          racket/runtime-path "../app/runtime.rkt")
-(provide api)
+(provide api bus)
 (define bus (make-event-bus))
 (define lock (make-semaphore 1))
 (define (notify _status)

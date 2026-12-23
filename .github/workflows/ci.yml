@@ -42,6 +42,14 @@ jobs:
       - uses: Bogdanp/setup-racket@v1.15
         with:
           version: stable
+      - name: Install Glaze for replacement host
+        shell: bash
+        run: raco pkg install --auto --no-docs --skip-installed 'https://github.com/turlamai/glaze.git#680ba4dd8ebe453c6852c7138505b747659f0146'
+      - name: Compile replacement Glaze host
+        shell: bash
+        run: raco make host/main.rkt
+      - name: Verify Glaze settings HTTP contract before Rivet installation
+        run: raco test tests/glaze-http-test.rkt
       - name: Install Rivet and crypto
         run: |
           # Commit-pinned Git source per rivet docs/ci.md — the catalog has one
@@ -52,12 +60,6 @@ jobs:
       - name: Schema baseline is compatible
         run: raco rivet schema check rivet-schema.json --json
         shell: bash
-      - name: Install Glaze for replacement host
-        shell: bash
-        run: raco pkg install --auto --no-docs --skip-installed 'https://github.com/turlamai/glaze.git#680ba4dd8ebe453c6852c7138505b747659f0146'
-      - name: Compile replacement Glaze host
-        shell: bash
-        run: raco make host/main.rkt
       - name: Domain core tests
         run: raco test racket/
 
