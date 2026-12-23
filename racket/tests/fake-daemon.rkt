@@ -75,6 +75,9 @@
         (define params (parse-query target))
         (define token (query-lookup params "token"))
         (cond
+          ;; probe-port knocks with a bare GET /gui/ (no token): 2xx means
+          ;; the daemon is up and the credentials are ours.
+          [(not token) (respond! cout 200 "{}")]
           [(and (string? token) (string=? token (unbox token-box)))
            (define action (query-lookup params "action"))
            (case action
