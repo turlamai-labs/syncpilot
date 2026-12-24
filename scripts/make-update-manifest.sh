@@ -45,7 +45,7 @@ BUILD="$(sed -nE 's/.*\(build \. ([0-9]+)\).*/\1/p' "$ROOT/rivet.rktd" | head -n
   exit 1
 }
 
-BASE_URL="${RELEASE_ASSET_BASE_URL:-https://github.com/turlamai/syncpilot/releases/download/$TAG}"
+BASE_URL="${RELEASE_ASSET_BASE_URL:-https://github.com/turlamai-labs/syncpilot/releases/download/$TAG}"
 
 raco rivet sign-manifest \
   --application-id site.jrtx.syncpilot \

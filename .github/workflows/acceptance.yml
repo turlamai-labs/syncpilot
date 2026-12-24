@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up embeddable Racket CS
-        uses: turlamai/rivet/.github/actions/setup-embed-racket@0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
+        uses: turlamai-labs/rivet/.github/actions/setup-embed-racket@0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
       - name: Install native and pinned Racket dependencies
         shell: bash
         run: |
@@ -36,7 +36,7 @@ jobs:
             libwebkitgtk-6.0-dev libjson-glib-dev libsecret-1-dev \
             python3-pyatspi weston xvfb
           raco pkg install --auto --no-docs \
-            "https://github.com/turlamai/rivet.git#${RIVET_PIN}"
+            "https://github.com/turlamai-labs/rivet.git#${RIVET_PIN}"
           raco pkg install --auto --no-docs crypto
       - name: Run executable acceptance contract
         shell: bash

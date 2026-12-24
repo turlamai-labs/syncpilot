@@ -38,9 +38,9 @@ jobs:
           set -euo pipefail
           # The newest non-draft release's payload for this arch; the smoke
           # test validates the pipeline, not a specific version.
-          VERSION="$(gh release list -R turlamai/syncpilot --limit 5 --json tagName,isDraft --jq '.[] | select(.isDraft|not) | .tagName' | head -1 | sed 's/^v//')"
+          VERSION="$(gh release list -R turlamai-labs/syncpilot --limit 5 --json tagName,isDraft --jq '.[] | select(.isDraft|not) | .tagName' | head -1 | sed 's/^v//')"
           echo "Smoke payload version: ${VERSION}"
-          gh release download "v${VERSION}" -R turlamai/syncpilot \
+          gh release download "v${VERSION}" -R turlamai-labs/syncpilot \
             -p "syncpilot-${VERSION}-linux-${ARCH}.tar.gz" -D . --clobber
         env:
           GH_TOKEN: ${{ github.token }}
