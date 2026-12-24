@@ -42,19 +42,19 @@
 
 (test-case "manifest url joins base and canonical feed name"
   (check-equal? (manifest-url (default-settings))
-                "https://dl.jrtx.site/turlamai/syncpilot/releases/latest/download/update-manifest.json")
+                "https://dl.jrtx.site/turlamai-labs/syncpilot/releases/latest/download/update-manifest.json")
   (check-equal? github-update-base-url
-                "https://github.com/turlamai/syncpilot/releases/latest/download")
+                "https://github.com/turlamai-labs/syncpilot/releases/latest/download")
   ;; The manifest is read from the edge and the artifact from the same host;
   ;; the signed size and SHA-256 are untouched by the rewrite.
   (check-equal? (artifact-url-on
                  edge-release-base
-                 "https://github.com/turlamai/syncpilot/releases/download/v9.9.9/syncpilot-9.9.9-linux-amd64.deb")
-                "https://dl.jrtx.site/turlamai/syncpilot/releases/download/v9.9.9/syncpilot-9.9.9-linux-amd64.deb")
+                 "https://github.com/turlamai-labs/syncpilot/releases/download/v9.9.9/syncpilot-9.9.9-linux-amd64.deb")
+                "https://dl.jrtx.site/turlamai-labs/syncpilot/releases/download/v9.9.9/syncpilot-9.9.9-linux-amd64.deb")
   (check-equal? (artifact-url-on
                  github-release-base
-                 "https://github.com/turlamai/syncpilot/releases/download/v9.9.9/syncpilot-9.9.9-linux-amd64.deb")
-                "https://github.com/turlamai/syncpilot/releases/download/v9.9.9/syncpilot-9.9.9-linux-amd64.deb")
+                 "https://github.com/turlamai-labs/syncpilot/releases/download/v9.9.9/syncpilot-9.9.9-linux-amd64.deb")
+                "https://github.com/turlamai-labs/syncpilot/releases/download/v9.9.9/syncpilot-9.9.9-linux-amd64.deb")
   (check-equal? (artifact-url-on edge-release-base "https://example.com/other.deb")
                 "https://example.com/other.deb")
   (check-equal?

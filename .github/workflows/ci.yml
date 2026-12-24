@@ -47,14 +47,14 @@ jobs:
           # Commit-pinned Git source per rivet docs/ci.md — the catalog has one
           # moving entry per name and cannot select an older release. crypto
           # backs the app updater (direct dependency), not rivet.
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.RIVET_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
           raco pkg install --auto --no-docs crypto
       - name: Schema baseline is compatible
         run: raco rivet schema check rivet-schema.json --json
         shell: bash
       - name: Install Glaze for replacement host
         shell: bash
-        run: raco pkg install --auto --no-docs --skip-installed 'https://github.com/turlamai/glaze.git#680ba4dd8ebe453c6852c7138505b747659f0146'
+        run: raco pkg install --auto --no-docs --skip-installed 'https://github.com/turlamai-labs/glaze.git#680ba4dd8ebe453c6852c7138505b747659f0146'
       - name: Compile replacement Glaze host
         shell: bash
         run: raco make host/main.rkt
@@ -74,7 +74,7 @@ jobs:
       # GitHub does not allow expressions in `uses:`, so this action pin
       # stays literal — keep it in sync with RIVET_PIN above.
       - name: Set up embeddable Racket CS
-        uses: turlamai/rivet/.github/actions/setup-embed-racket@0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
+        uses: turlamai-labs/rivet/.github/actions/setup-embed-racket@0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
 
       - name: Install system dependencies
         run: |
@@ -95,7 +95,7 @@ jobs:
           # resolves against the minimal build — it ships no packages of its
           # own. Commit-pinned Git source per rivet docs/ci.md. crypto backs the
           # app updater (direct dependency).
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.RIVET_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
           raco pkg install --auto --no-docs crypto
 
       - name: Build backend bundle and host

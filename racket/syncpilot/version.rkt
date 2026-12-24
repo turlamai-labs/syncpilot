@@ -43,10 +43,10 @@
 ;; the fallback; nothing about trust changes, because the manifest signature
 ;; and the artifact SHA-256 are verified whichever host delivered the bytes.
 (define default-update-base-url
-  "https://dl.jrtx.site/turlamai/syncpilot/releases/latest/download")
+  "https://dl.jrtx.site/turlamai-labs/syncpilot/releases/latest/download")
 
 (define github-update-base-url
-  "https://github.com/turlamai/syncpilot/releases/latest/download")
+  "https://github.com/turlamai-labs/syncpilot/releases/latest/download")
 
-(define github-release-base "https://github.com/turlamai/syncpilot/releases")
-(define edge-release-base "https://dl.jrtx.site/turlamai/syncpilot/releases")
+(define github-release-base "https://github.com/turlamai-labs/syncpilot/releases")
+(define edge-release-base "https://dl.jrtx.site/turlamai-labs/syncpilot/releases")

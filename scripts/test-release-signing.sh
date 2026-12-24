@@ -22,8 +22,8 @@ if bash "$ROOT/scripts/check-release-signing-key.sh" "$TMP/invalid.der" >"$TMP/l
 fi
 grep -q 'invalid Ed25519 release signing private key' "$TMP/log"
 
-grep -q 'github.com/turlamai/syncpilot/releases/latest/download' "$ROOT/racket/syncpilot/version.rkt"
-grep -q 'github.com/turlamai/syncpilot/releases/download' "$ROOT/scripts/make-update-manifest.sh"
+grep -q 'github.com/turlamai-labs/syncpilot/releases/latest/download' "$ROOT/racket/syncpilot/version.rkt"
+grep -q 'github.com/turlamai-labs/syncpilot/releases/download' "$ROOT/scripts/make-update-manifest.sh"
 if grep -q 'turinglambdaai/syncpilot' "$ROOT/racket/syncpilot/version.rkt" "$ROOT/scripts/make-update-manifest.sh"; then
   echo "error: legacy update origin remains" >&2; exit 1
 fi
