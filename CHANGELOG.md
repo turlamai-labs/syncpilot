@@ -6,6 +6,21 @@ All notable changes to SyncPilot are documented here. Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+### Added
+
+- **Command line for scripts and agents** (`racket cli/main.rkt`, Linux):
+  `status`, `start`, `stop`, `folders`, `check-config`, `operations`. One
+  JSON object per command, exit codes 0/1/2/3 (success · failure · usage ·
+  settings invalid). It shares the desktop app's settings file and data
+  directory; `folders` strips every `*secret*` key. The use cases live in
+  one operation table (`racket/syncpilot/operations.rkt`, rendered to
+  `docs/AGENT-OPERATIONS.md`) and `racket/tests/cli-test.rkt` pins the
+  output to golden JSON files.
+- **Instance lock** (`<data dir>/syncpilot.lock/`): the desktop app holds
+  it while running; the CLI's `start`/`stop` refuse with the reason
+  ("desktop instance running, pid N") instead of racing the app. A lock
+  whose holder pid is gone is treated as stale and taken over.
+
 ### Fixed
 
 - **`keep_daemon_on_exit=false` is honored at app exit again.** The exit

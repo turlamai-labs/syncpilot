@@ -60,6 +60,8 @@ jobs:
         run: raco make host/main.rkt
       - name: Domain core tests
         run: raco test racket/
+      - name: Agent operation table matches its document
+        run: racket racket/syncpilot/operations.rkt | diff -u docs/AGENT-OPERATIONS.md -
 
   # SyncPilot is a Linux-only product: the GTK4 host is the only first-party
   # host, so CI compiles it for real (backend bundle + CMake host) and boots

@@ -33,6 +33,7 @@
          manager-port
          set-manager-notify!
          find-binary
+         find-binary*
          current-well-known-binary-paths
          current-path-env
          ensure-running!
@@ -179,9 +180,13 @@
 ;; Find the rslsync binary: explicit setting, our own install location,
 ;; well-known paths, then $PATH. ~/.local/bin (where the first-run installer
 ;; targets) is checked explicitly: desktop-launched apps often run with a
-;; session PATH that does not include it.
+;; session PATH that does not include it. `find-binary*` is the same
+;; lookup for callers that own no manager (the CLI).
 (define (find-binary m)
-  (define explicit (string-trim (app-settings-rslsync-path (manager-settings m))))
+  (find-binary* (manager-settings m)))
+
+(define (find-binary* settings)
+  (define explicit (string-trim (app-settings-rslsync-path settings)))
   (define candidates
     (append
      (if (string=? explicit "") '() (list (string->path explicit)))

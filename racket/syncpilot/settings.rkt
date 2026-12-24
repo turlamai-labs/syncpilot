@@ -19,6 +19,7 @@
          settings-version-current
          settings-path
          load-settings
+         read-settings
          persist-settings!
          random-token
          default-device-name
@@ -207,6 +208,20 @@
         (if (< (app-settings-settings-version s) settings-version-current)
             (persist-settings! dir (migrate s))
             s)])]))
+
+;; Read-only counterpart for one-shot tools (the CLI): never creates,
+;; repairs or migrates anything. Answers 'missing when no file exists,
+;; 'corrupt when it cannot be parsed, the settings otherwise (possibly
+;; with an older settings-version than current).
+(define (read-settings dir)
+  (define path (settings-path dir))
+  (cond
+    [(not (file-exists? path)) 'missing]
+    [else
+     (define v
+       (with-handlers ([exn:fail? (lambda (_) 'corrupt)])
+         (read-json (open-input-file path))))
+     (if (hash? v) (jsexpr->settings v) 'corrupt)]))
 
 ;; ---------------------------------------------------------------- validation
 

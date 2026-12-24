@@ -33,6 +33,16 @@ SyncPilot 仅面向 Linux：
 |---|---|---|---|
 | Linux | GTK4 + WebKitGTK 6.0 宿主 + 生成客户端 | `linux/` | CI 编译 + 集成冒烟全绿（真守护进程 + 代理链路断言）；详见 `linux/README.md` |
 
+## 平台与入口表（agent 入口）
+
+| 入口 | 平台 | 目录 | 形态 | 用例范围 |
+|---|---|---|---|---|
+| 桌面应用（GTK4 宿主） | Linux | `linux/`、`app/backend.rkt` | 常驻；业务全走 Rivet RPC | 全部 |
+| CLI `racket cli/main.rkt <status\|start\|stop\|folders\|check-config\|operations>` | Linux（rslsync 所在） | `cli/main.rkt` → `racket/syncpilot/cli.rkt` | 一次性，每条命令一个 JSON 对象；退出码 0 成功 · 1 失败 · 2 用法 · 3 设置/配置无效 | 守护进程状态/启动/停止（接管已运行实例）、同步目录列表、配置校验 |
+
+- 操作表真源 = `racket/syncpilot/operations.rkt`（用例、输入、输出 JSON、权限），文档 `docs/AGENT-OPERATIONS.md` 由它生成（`racket racket/syncpilot/operations.rkt > docs/AGENT-OPERATIONS.md`），CI 检查无漂移；`racket/tests/cli-test.rkt` 以 golden JSON 钉住输出（`racket/tests/golden/`，`SYNCPILOT_UPDATE_GOLDEN=1` 重生成后须人工复核 diff）。
+- 桌面实例与 CLI 共用数据目录；写互斥由领域核心的实例锁处理（`racket/syncpilot/instance-lock.rkt`）：桌面运行时 CLI 的 `start`/`stop` 以 `desktop-instance-running` 明确拒绝，只读命令不受影响。不做 MCP、不加本地 API。
+
 ## 快速命令
 
 ```bash
@@ -42,7 +52,9 @@ SyncPilot 仅面向 Linux：
 raco rivet doctor --json   # 工具链自检
 raco rivet build           # 生成三端客户端 + 编译后端 bundle + 宿主构建
 raco rivet dev             # 开发循环
-raco test racket/          # 领域核心测试
+raco test racket/          # 领域核心测试（含 CLI golden 契约测试）
+racket racket/syncpilot/operations.rkt | diff -u docs/AGENT-OPERATIONS.md -   # 操作表文档无漂移
+racket cli/main.rkt status  # CLI 入口（--data-dir 指向临时目录做实验）
 raco rivet acceptance --json # Linux 完整产品验收
 ```
 
@@ -68,7 +80,8 @@ suite 只要未执行、超时、失败或没有产生本次运行的新证据�
 ```
 ├── rivet.rktd          Rivet 应用清单
 ├── app/backend.rkt     Rivet 后端入口（装配领域层）
-├── racket/             Racket 领域核心 + tests/
+├── cli/main.rkt        一次性 CLI 入口（agent 入口，见 docs/AGENT-OPERATIONS.md）
+├── racket/             Racket 领域核心 + tests/（golden/ 为 CLI 输出契约）
 ├── shared/i18n/        zh.json / en.json 单源
 ├── linux/              GTK4 宿主（唯一宿主；详见 linux/README.md）
 ├── site/               产品官网（GitHub Pages → syncpilot.jrtx.site）

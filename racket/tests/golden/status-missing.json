@@ -1,0 +1,1 @@
+{"command":"status","error":{"code":"settings-missing","message":"no syncpilot-settings.json in <dataDir>; start the desktop app once, then retry"},"ok":false}
