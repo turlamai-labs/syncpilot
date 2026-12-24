@@ -37,6 +37,7 @@
          architecture-symbol
          installer-extension
          manifest-url
+         artifact-url-on
          destination-path
          download-with-progress!
          update-state-snapshot
@@ -122,6 +123,45 @@
   (string-append (string-trim base "/" #:right? #t)
                  "/update-manifest.json"))
 
+;; Fetch and verify the signed manifest: the edge first, GitHub when the edge
+;; cannot be reached or answers something that does not verify. A configured
+;; base URL (the settings field or a test seam) gets one attempt. Answers
+;; the manifest and the release base it came from (#f for a single attempt).
+(define (fetch-verified-manifest settings)
+  (define (fetch url)
+    (fetch-update-manifest url (embedded-public-key) #:key-id update-key-id))
+  (define configured (app-settings-update-base-url settings))
+  (define default? (not (and (string? configured) (not (string=? configured "")))))
+  (if (not default?)
+      (cons (fetch (manifest-url settings)) #f)
+      (with-handlers
+          ([exn:fail?
+            (lambda (_)
+              (cons (fetch (string-append github-update-base-url "/update-manifest.json"))
+                    github-release-base))])
+        (cons (fetch (manifest-url settings)) edge-release-base))))
+
+;; The artifact URL named by the signed manifest, served by BASE (the edge
+;; or GitHub release base) when it is a release asset of this repository.
+;; Any other URL is kept as it is, so the feed is never rewritten for a
+;; host it does not name.
+(define (artifact-url-on base url)
+  (define prefix (string-append github-release-base "/download/"))
+  (if (and base
+           (string? url)
+           (string-prefix? url prefix))
+      (string-append base "/download/" (substring url (string-length prefix)))
+      url))
+
+;; The same candidate with its artifact fetched from the host that served
+;; the manifest. Size and SHA-256 still come from the signed manifest.
+(define (candidate-on-base candidate base)
+  (define artifact (update-candidate-artifact candidate))
+  (update-candidate
+   (update-candidate-manifest candidate)
+   (struct-copy update-artifact artifact
+                [url (artifact-url-on base (update-artifact-url artifact))])))
+
 ;; ---------- settings commit seam ----------
 
 ;; The updater never touches the manager directly: callers hand in a
@@ -154,10 +194,8 @@
           (state-set! 'phase "error")
           (state-set! 'message (exn-message e))
           (hasheq 'status "error" 'message (exn-message e)))])
-    (define manifest
-      (fetch-update-manifest (manifest-url settings)
-                             (embedded-public-key)
-                             #:key-id update-key-id))
+    (define fetched (fetch-verified-manifest settings))
+    (define manifest (car fetched))
     (define config
       (updater-config app-identifier
                       app-version
@@ -169,7 +207,9 @@
                       (rollout-bucket settings commit!)
                       maximum-download-bytes
                       #f))
-    (define candidate (select-update config manifest))
+    ;; The artifact is fetched from the host that served the manifest.
+    (define selected (select-update config manifest))
+    (define candidate (and selected (candidate-on-base selected (cdr fetched))))
     (commit! (settings-with settings
                             #:last-update-check-at (current-seconds)))
     (cond
