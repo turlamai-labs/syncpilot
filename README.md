@@ -33,7 +33,7 @@ Free Linux maintenance project under AGPL-3.0. Resilio’s separate licence and 
 
 ## Install
 
-Grab an installer from [Releases](https://github.com/turlamai-labs/syncpilot/releases/latest). Every release ships the same matrix for **x64** and **arm64**:
+Grab an installer from the [product page](https://syncpilot.jrtx.site/), which serves packages through `dl.jrtx.site` ([GitHub Releases](https://github.com/turlamai-labs/syncpilot/releases/latest) is the fallback and carries the release notes). Every release ships the same matrix for **x64** and **arm64**:
 
 | Format | Files (per version) | Notes |
 |---|---|---|
