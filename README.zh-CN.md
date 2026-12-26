@@ -31,7 +31,7 @@ AGPL-3.0 许可的免费 Linux 维护项目。Resilio 的独立许可和服务�
 
 ## 安装
 
-从 [Releases](https://github.com/turlamai-labs/syncpilot/releases/latest) 获取安装包。每次发布都为 **x64** 与 **arm64** 提供完整矩阵：
+从[产品页](https://syncpilot.jrtx.site/)获取安装包——安装包经 `dl.jrtx.site` 中转，无法访问时回退到 [GitHub Releases](https://github.com/turlamai-labs/syncpilot/releases/latest)，发布说明也在那里。每次发布都为 **x64** 与 **arm64** 提供完整矩阵：
 
 | 格式 | 文件（每版本） | 说明 |
 |---|---|---|
