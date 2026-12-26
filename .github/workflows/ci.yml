@@ -23,7 +23,7 @@ concurrency:
 jobs:
   release-metadata:
     name: Release metadata (VERSION alignment)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
       - name: Verify release version alignment
@@ -35,19 +35,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-vmpal, ubuntu-latest]
+        os: [macos-vmpal, [self-hosted, linux, x64]]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: Bogdanp/setup-racket@v1.15
-        if: runner.os != 'macOS'
-        with:
-          version: stable
-      - name: Use Racket on the shared macOS runner
-        if: runner.os == 'macOS'
+      - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine.
+          # Racket is preinstalled on every shared self-hosted runner.
           version="stable"
           case "$version" in stable|current) version=9.3 ;; esac
           echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
@@ -85,7 +80,7 @@ jobs:
   # part and is cached.
   linux-host:
     name: Linux host (GTK4 + WebKitGTK)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
 

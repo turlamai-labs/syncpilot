@@ -24,7 +24,7 @@ env:
 jobs:
   signing-preflight:
     name: Release signing preflight (before expensive builds)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
       - name: Validate release version and Ed25519 key identity
@@ -53,7 +53,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: x64, runner: ubuntu-latest }
+          - { arch: x64, runner: [self-hosted, linux, x64] }
           - { arch: arm64, runner: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@v4
@@ -159,16 +159,11 @@ jobs:
   publish:
     name: Publish
     needs: [linux]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
       - name: Set up Racket CS
-        uses: Bogdanp/setup-racket@v1.15
-        with:
-          architecture: x64
-          distribution: full
-          variant: CS
-          version: '9.3'
+      - name: Set up Racket CS
       - name: Install Rivet
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
       - uses: actions/download-artifact@v4
