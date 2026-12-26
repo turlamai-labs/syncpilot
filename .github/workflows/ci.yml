@@ -42,7 +42,7 @@ jobs:
       - uses: Bogdanp/setup-racket@v1.15
         if: runner.os != 'macOS'
         with:
-          version: stable
+          version: '9.3'
       - name: Use Racket on the shared macOS runner
         if: runner.os == 'macOS'
         shell: bash
