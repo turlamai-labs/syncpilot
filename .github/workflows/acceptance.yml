@@ -2,8 +2,10 @@ name: Product Acceptance
 
 on:
   push:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     branches: [main]
   pull_request:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     branches: [main]
   workflow_dispatch:
 
@@ -51,4 +53,4 @@ jobs:
         with:
           name: syncpilot-acceptance-linux
           path: .rivet/acceptance
-          if-no-files-found: warn
+          if-no-files-found: error
