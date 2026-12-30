@@ -7,6 +7,9 @@ on:
     paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # Rivet is consumed as a commit-pinned Git source — the hold-back form rivet
 # docs/ci.md prescribes for releases: every CI run and release builds
 # against the same released Rivet instead of drifting with the package
