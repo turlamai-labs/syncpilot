@@ -11,6 +11,8 @@ on:
 # docs/ci.md prescribes for releases: every CI run and release builds
 # against the same released Rivet instead of drifting with the package
 # catalog's moving entry.
+  schedule:
+    - cron: "0 6 * * *"
 env:
   # Single source of truth for the rivet pin (same value as release.yml);
   # every install step below references this so a bump is one edit.
